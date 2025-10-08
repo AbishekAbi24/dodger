@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Facebook Login Page</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      text-align: center;
+      margin-top: 100px;
+    }
+    button {
+      padding: 12px 30px;
+      font-size: 18px;
+      cursor: pointer;
+      background-color: #4267B2;
+      color: white;
+      border: none;
+      border-radius: 6px;
+    }
+    #profile {
+      margin-top: 20px;
+    }
+    #profile img {
+      border-radius: 50%;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>Facebook Login</h1>
+  <button onclick="loginWithFacebook()">Login with Facebook</button>
+
+  <div id="profile"></div>
+
+  <script>
+    window.fbAsyncInit = function() {
+      FB.init({
+        appId      : 'YOUR_FACEBOOK_APP_ID', // Replace this
+        cookie     : true,
+        xfbml      : true,
+        version    : 'v17.0'
+      });
+    };
+
+    (function(d, s, id){
+       var js, fjs = d.getElementsByTagName(s)[0];
+       if (d.getElementById(id)) {return;}
+       js = d.createElement(s); js.id = id;
+       js.src = "https://connect.facebook.net/en_US/sdk.js";
+       fjs.parentNode.insertBefore(js, fjs);
+     }(document, 'script', 'facebook-jssdk'));
+
+    function loginWithFacebook() {
+      FB.login(function(response) {
+        if (response.authResponse) {
+          FB.api('/me', {fields: 'name,email,picture'}, function(profile) {
+            document.getElementById('profile').innerHTML = `
+              <h2>Welcome, ${profile.name}</h2>
+              <img src="${profile.picture.data.url}" alt="Profile Picture" />
+              <p>Email: ${profile.email || 'No email permission granted'}</p>
+            `;
+          });
+        } else {
+          alert('User cancelled login or did not authorize.');
+        }
+      }, {scope: 'public_profile,email'});
+    }
+  </script>
+
+</body>
+</html>
